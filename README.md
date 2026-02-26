@@ -48,7 +48,7 @@ pip install -e .
 
 2. Відкрийте `.env` і вкажіть:
    - **TELEGRAM_BOT_TOKEN** — токен від @BotFather
-   - **OPENAI_API_KEY** — ключ з [OpenAI](https://platform.openai.com/api-keys)
+   - **GEMINI_API_KEY** — ключ з [Gemini](https://platform.gemini.com/api-keys)
 
 3. За бажанням змініть **DEFAULT_MODEL** (за замовчуванням `gpt-4o-mini`) та **PROMPT_VERSION** (1 або 2).
 
@@ -68,7 +68,7 @@ python main.py
 
 **Через Make (рекомендовано):**
 
-Перед першим запуском створіть `.env` з `TELEGRAM_BOT_TOKEN` та `OPENAI_API_KEY`.
+Перед першим запуском створіть `.env` з `TELEGRAM_BOT_TOKEN` та `GEMINI_API_KEY`.
 
 ```bash
 make docker-build    # Зібрати образ (за замовчуванням weather-agent:latest)
@@ -91,7 +91,7 @@ docker run --rm --read-only --tmpfs /tmp --env-file .env weather-agent:latest
 
 ```bash
 docker run --rm --read-only --tmpfs /tmp \
-  -e TELEGRAM_BOT_TOKEN=... -e OPENAI_API_KEY=... \
+  -e TELEGRAM_BOT_TOKEN=... -e GEMINI_API_KEY=... \
   weather-agent:latest
 ```
 
@@ -107,7 +107,7 @@ docker compose up -d
 
 У репозиторії налаштовані два workflow:
 
-- **`.github/workflows/ci.yml`** — на `push` та `pull_request` до `main`/`master`: лінтер (Ruff), аналіз безпеки коду (Bandit), аналіз залежностей (pip-audit), шість груп тестів (UnitMock, UnitLLM, IntegrationMock, IntegrationLLM, SystemMock, SystemLLM). Для IntegrationLLM і SystemLLM у репозиторії має бути налаштований secret **OPENAI_API_KEY** (якщо його немає, ці тести пропускаються).
+- **`.github/workflows/ci.yml`** — на `push` та `pull_request` до `main`/`master`: лінтер (Ruff), аналіз безпеки коду (Bandit), аналіз залежностей (pip-audit), шість груп тестів (UnitMock, UnitLLM, IntegrationMock, IntegrationLLM, SystemMock, SystemLLM). Для IntegrationLLM і SystemLLM у репозиторії має бути налаштований secret **GEMINI_API_KEY** (якщо його немає, ці тести пропускаються).
 - **`.github/workflows/release.yml`** — при push тегу `v*` (наприклад `v1.0.0`): збірка Docker-образу та push у GitHub Container Registry. Образ тегується як `ghcr.io/<owner>/<repo>:sha-<short-sha>` та `ghcr.io/<owner>/<repo>:<git-tag>`.
 
 Ті самі перевірки можна запустити локально через Make: `make lint`, `make code-security`, `make dependency-security`, `make test-no-llm` або одним викликом `make ci`.
@@ -161,7 +161,7 @@ support-wather-agent/
 ├── .github/workflows/         # GitHub Actions: ci.yml (lint, security, tests), release.yml (GHCR)
 ├── pyproject.toml             # Метадані пакета, залежності, pytest markers, Ruff
 ├── requirements.txt           # Залежності для pip
-├── .env.example               # Шаблон змінних (TELEGRAM_BOT_TOKEN, OPENAI_API_KEY, PROMPT_VERSION)
+├── .env.example               # Шаблон змінних (TELEGRAM_BOT_TOKEN, GEMINI_API_KEY, PROMPT_VERSION)
 ├── .gitignore
 ├── LICENSE                    # MIT
 ├── README.md
@@ -190,12 +190,12 @@ support-wather-agent/
     │   └── test_agent_fake_model.py
     ├── IntegrationMock/       # Інтеграція з замоканим LLM/HTTP
     │   └── test_agent_tool_flow.py
-    ├── IntegrationLLM/        # Інтеграція з реальним/DeepEval LLM (потрібен OPENAI_API_KEY)
+    ├── IntegrationLLM/        # Інтеграція з реальним/DeepEval LLM (потрібен GEMINI_API_KEY)
     │   ├── conftest.py
     │   └── test_deepeval_metrics.py
     ├── SystemMock/            # E2E з фейковим агентом (без реального API)
     │   └── test_bot_handlers.py
-    └── SystemLLM/             # E2E з реальним агентом, safety-тести (потрібен OPENAI_API_KEY)
+    └── SystemLLM/             # E2E з реальним агентом, safety-тести (потрібен GEMINI_API_KEY)
         ├── test_safety.py
         └── test_task_completion.py
 ```
@@ -209,7 +209,7 @@ support-wather-agent/
 ```bash
 make install      # venv + усі залежності
 make test-no-llm  # Тести без реального LLM (для CI)
-make test         # Усі тести (IntegrationLLM/SystemLLM пропустяться без OPENAI_API_KEY)
+make test         # Усі тести (IntegrationLLM/SystemLLM пропустяться без GEMINI_API_KEY)
 make test-coverage
 ```
 
