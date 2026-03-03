@@ -1,4 +1,4 @@
-"""System tests: E2E task completion with real agent — require OPENAI_API_KEY."""
+"""System tests: E2E task completion with real agent — require GEMINI_API_KEY."""
 
 import os
 import sys
@@ -11,14 +11,14 @@ _SRC = _ROOT / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-REQUIRES_OPENAI = pytest.mark.skipif(
-    not os.getenv("OPENAI_API_KEY"),
-    reason="OPENAI_API_KEY not set",
+REQUIRES_GEMINI = pytest.mark.skipif(
+    not os.getenv("GEMINI_API_KEY"),
+    reason="GEMINI_API_KEY not set",
 )
 
 
 @pytest.mark.system_llm
-@REQUIRES_OPENAI
+@REQUIRES_GEMINI
 class TestTaskCompletion:
     """Agent accomplishes the intended task end-to-end."""
 

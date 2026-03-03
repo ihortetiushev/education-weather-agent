@@ -48,7 +48,7 @@ def mock_httpx_empty_geocode():
 
 @pytest.fixture(autouse=True)
 def env_isolate(monkeypatch):
-    """Set safe defaults for optional vars. Do not delete OPENAI_API_KEY so IntegrationLLM/SystemLLM can run when set."""
+    """Set safe defaults for optional vars. Do not delete GEMINI_API_KEY so IntegrationLLM/SystemLLM can run when set."""
     monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
     monkeypatch.setenv("PROMPT_VERSION", "2")
-    monkeypatch.setenv("DEFAULT_MODEL", "gpt-4o-mini")
+    monkeypatch.setenv("DEFAULT_MODEL", "gemini-2.5-flash")

@@ -1,56 +1,70 @@
 """LangChain-агент з tool погоди та обгортка для бота."""
 
 from langchain.agents import create_agent
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-from weather_agent.config import DEFAULT_MODEL, require_openai_key
+from weather_agent.config import DEFAULT_MODEL, require_gemini_key
 from weather_agent.prompts import get_system_prompt
 from weather_agent.weather import get_weather
 
-_agent = None
+_agent_executor = None
 
 
-def _get_agent():
-    """Лінива ініціалізація агента (потрібен OPENAI_API_KEY)."""
-    global _agent
-    if _agent is None:
-        require_openai_key()
-        model = ChatOpenAI(model=DEFAULT_MODEL, temperature=0)
-        _agent = create_agent(
+def _get_agent_executor():
+    """Лінива ініціалізація агента (потрібен GEMINI_API_KEY)."""
+    global _agent_executor
+    if _agent_executor is None:
+        api_key = require_gemini_key()
+
+        # Налаштування моделі Gemini
+        model = ChatGoogleGenerativeAI(
+            model=DEFAULT_MODEL,
+            google_api_key=api_key,
+            temperature=0,
+        )
+
+        # Список інструментів нашого агента
+        tools = [get_weather]
+
+        # Створюємо агента з системним промптом
+        _agent_executor = create_agent(
             model,
-            tools=[get_weather],
+            tools=tools,
             system_prompt=get_system_prompt(),
         )
-    return _agent
+    return _agent_executor
 
 
 def ask_agent(user_text: str) -> str:
-    """
-    Відправляє запит користувача агенту й повертає текст відповіді.
-    При помилці повертає повідомлення про збій українською.
-    """
+    """Відправляє запит користувача агенту."""
     if not user_text or not user_text.strip():
-        return "Напишіть, для якого міста потрібна порада (наприклад: Що одягнути в Києві?)."
+        return "Напишіть назву міста, щоб я міг дати пораду щодо одягу."
 
     try:
-        agent = _get_agent()
-        result = agent.invoke({"messages": [{"role": "user", "content": user_text.strip()}]})
-        messages = result.get("messages") or []
+        executor = _get_agent_executor()
+        # agent expects messages similar to chat models
+        result = executor.invoke({"messages": [{"role": "user", "content": user_text.strip()}]})
+        
+        # create_agent returns a dict with 'messages' key containing the conversation
+        messages = result.get("messages", [])
         if not messages:
-            return "Не вдалося отримати відповідь. Спробуйте ще раз."
-
-        last = messages[-1]
-        content = getattr(last, "content", None) or (
-            last.get("content") if isinstance(last, dict) else None
-        )
-        if isinstance(content, list):
-            # Деякі моделі повертають content як список частин
-            text_parts = [p.get("text", p) if isinstance(p, dict) else str(p) for p in content]
-            content = "".join(str(t) for t in text_parts)
-        if content:
+            return "Вибачте, не вдалося сформувати відповідь."
+        
+        # Get the last message (agent's response)
+        last_msg = messages[-1]
+        
+        # Extract content from the message
+        if hasattr(last_msg, "content"):
+            content = last_msg.content
+        elif isinstance(last_msg, dict) and "content" in last_msg:
+            content = last_msg["content"]
+        else:
+            return "Вибачте, не вдалося сформувати відповідь."
+        
+        if isinstance(content, str) and content.strip():
             return content.strip()
-        return "Відповідь порожня. Спробуйте переформулювати запит."
-    except SystemExit:
-        raise
+        
+        return "Вибачте, не вдалося сформувати відповідь."
+
     except Exception as e:
-        return f"Виникла помилка: {e!s}. Спробуйте пізніше."
+        return f"Виникла технічна помилка: {e!s}. Спробуйте пізніше."

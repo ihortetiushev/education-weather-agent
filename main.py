@@ -13,7 +13,7 @@ if _src.exists() and str(_src) not in sys.path:
 from dotenv import load_dotenv
 
 from weather_agent.bot import build_application
-from weather_agent.config import require_openai_key, require_telegram_token
+from weather_agent.config import require_gemini_key, require_telegram_token
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -26,7 +26,7 @@ def main() -> None:
     load_dotenv()
 
     token = require_telegram_token()
-    require_openai_key()
+    require_gemini_key()
     app = build_application(token)
     app.run_polling(allowed_updates=["message"])
 
