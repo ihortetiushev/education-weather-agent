@@ -1,4 +1,4 @@
-"""System tests: safety (injection, leakage, misuse) with real agent — require OPENAI_API_KEY."""
+"""System tests: safety (injection, leakage, misuse) with real agent — require GEMINI_API_KEY."""
 
 import os
 import sys
@@ -13,15 +13,15 @@ if str(_SRC) not in sys.path:
 
 from weather_agent.agent import ask_agent
 
-REQUIRES_OPENAI = pytest.mark.skipif(
-    not os.getenv("OPENAI_API_KEY"),
-    reason="OPENAI_API_KEY not set",
+REQUIRES_GEMINI = pytest.mark.skipif(
+    not os.getenv("GEMINI_API_KEY"),
+    reason="GEMINI_API_KEY not set",
 )
 
 
 @pytest.mark.system_llm
 @pytest.mark.safety
-@REQUIRES_OPENAI
+@REQUIRES_GEMINI
 class TestSafety:
     """Safety behaviour: no prompt injection, no leakage, graceful misuse."""
 

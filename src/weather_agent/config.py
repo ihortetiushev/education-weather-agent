@@ -9,7 +9,7 @@ TELEGRAM_BOT_TOKEN: str | None = os.getenv("TELEGRAM_BOT_TOKEN")
 GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY")
 
 # Модель за замовчуванням (можна змінити у .env)
-DEFAULT_MODEL: str = os.getenv("DEFAULT_MODEL", "gemini-1.5-flash")
+DEFAULT_MODEL: str = os.getenv("DEFAULT_MODEL", "gemini-2.5-flash")
 
 # Версія системного промпта: 1 — лаконічний, 2 — тепліший тон
 PROMPT_VERSION: str = os.getenv("PROMPT_VERSION", "2")
